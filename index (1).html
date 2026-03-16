@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stablecoins, CBDC et Depots tokenises</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0F1B3D;--deep:#1A3A6B;--teal:#0D9488;--mint:#5EEAD4;--gold:#F59E0B;--goldD:#D97706;--off:#F0F4F8;--ltG:#E2E8F0;--mdG:#94A3B8;--dk:#1E293B;--red:#EF4444}
+body{font-family:'DM Sans',sans-serif;color:var(--dk);background:#000;overflow:hidden;height:100vh;width:100vw}
+h1,h2,h3,.sn{font-family:'DM Serif Display',serif}
+
+.header{position:fixed;top:0;left:0;right:0;height:48px;background:var(--navy);z-index:300;display:flex;align-items:center;justify-content:space-between;padding:0 1.2rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{color:#fff;font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:.4rem}
+.logo span{color:var(--gold)}
+.hnav{display:flex;gap:.15rem}
+.hnav button{background:none;border:none;color:var(--mdG);font-size:.72rem;padding:.3rem .6rem;border-radius:5px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.hnav button:hover{color:#fff;background:rgba(255,255,255,.05)}
+.hnav button.on{color:var(--gold);background:rgba(245,158,11,.08)}
+.hpg{color:var(--mdG);font-size:.75rem}
+
+.wrap{position:fixed;top:48px;left:0;right:0;bottom:52px;overflow:hidden}
+
+.page{position:absolute;inset:0;overflow-y:auto;display:none}
+.page.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.fbar{position:fixed;bottom:0;left:0;right:0;height:52px;background:var(--navy);z-index:300;display:flex;align-items:center;justify-content:center;gap:1rem;border-top:1px solid rgba(255,255,255,.08)}
+.arr{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,.15);background:none;color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.arr:hover{background:var(--teal);border-color:var(--teal)}
+.arr:disabled{opacity:.15;cursor:default;background:none}
+.dots{display:flex;gap:4px;align-items:center}
+.dt{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);cursor:pointer;transition:.2s}
+.dt:hover{background:rgba(255,255,255,.25)}
+.dt.on{background:var(--gold);width:18px;border-radius:3px}
+.fpg{color:var(--mdG);font-size:.75rem;min-width:42px;text-align:center}
+
+.inn{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:2rem 1.5rem}
+.box{max-width:920px;margin:0 auto;width:100%}
+
+.p-hero{background:linear-gradient(135deg,var(--navy),#132952,var(--deep));color:#fff;text-align:center;position:relative;overflow:hidden}
+.p-hero::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:var(--teal);opacity:.07;border-radius:50%}
+.p-hero::after{content:'';position:absolute;bottom:-60px;left:-60px;width:220px;height:220px;background:var(--gold);opacity:.05;border-radius:50%}
+.p-hero *{position:relative;z-index:1}
+.p-hero h1{font-size:clamp(1.5rem,3.5vw,2.4rem);line-height:1.15}
+.gl{width:80px;height:3px;background:var(--gold);margin:.6rem auto;opacity:.6}
+
+.p-div{background:linear-gradient(135deg,var(--teal),#0F7B73);color:#fff;text-align:center;position:relative;overflow:hidden}
+.p-div::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:#fff;opacity:.04;border-radius:50%}
+.p-div *{position:relative;z-index:1}
+.sn{font-size:2.5rem;opacity:.2}
+.p-div h2{font-size:clamp(1.4rem,3vw,2.1rem)}
+.p-div p{color:rgba(255,255,255,.65);font-size:.85rem;max-width:450px;margin:.3rem auto 0}
+.gb{width:60px;height:3px;background:var(--gold);margin:.4rem auto;opacity:.7}
+
+.p-c{background:var(--off)}.p-w{background:#fff}
+
+.st{margin-bottom:1.3rem}
+.st h2{font-size:clamp(1.1rem,2.2vw,1.5rem);color:var(--navy);margin-bottom:.2rem}
+.st .ac{width:38px;height:3px;background:var(--teal);margin-bottom:.35rem}
+.st p{color:var(--mdG);font-size:.78rem;max-width:550px}
+
+.tw{background:var(--navy);color:var(--gold);padding:.55rem .9rem;border-radius:6px;font-style:italic;font-size:.78rem;margin-top:1rem}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1rem}
+.sc{border-radius:8px;padding:1rem .5rem;text-align:center;color:#fff}
+.sc.t{background:var(--teal)}.sc.n{background:var(--navy)}.sc.g{background:var(--goldD)}
+.sc .num{font-family:'DM Serif Display',serif;font-size:1.7rem;font-weight:700}
+.sc .lbl{font-size:.65rem;color:rgba(255,255,255,.7);margin-top:.1rem}
+.drs{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.5rem}
+.dr{display:flex;align-items:center;gap:.5rem;padding:.5rem .7rem;background:#fff;border-radius:6px;border-left:3px solid var(--teal);font-size:.78rem}
+.di{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.65rem}
+.di.t{background:var(--teal)}.di.d{background:var(--deep)}.di.g{background:var(--goldD)}
+
+.cmp{width:100%;border-collapse:separate;border-spacing:0;border-radius:8px;overflow:hidden}
+.cmp th{padding:.35rem .5rem;font-size:.68rem;text-align:left;color:#fff}
+.cmp th.ht{background:var(--teal)}.cmp th.hd{background:var(--deep)}.cmp th.hn{background:var(--navy)}
+.cmp td{padding:.3rem .5rem;font-size:.68rem;border-bottom:1px solid var(--ltG)}
+.cmp td:first-child{font-weight:700;color:var(--navy);background:var(--off);border-left:2px solid var(--gold)}
+.cmp tr:last-child td{border-bottom:none}
+
+.actors{display:flex;gap:.2rem;flex-wrap:wrap;justify-content:center;margin:.6rem 0}
+.actor{flex:1;min-width:80px;max-width:120px;border-radius:5px;padding:.4rem .2rem;color:#fff;text-align:center;font-size:.58rem;line-height:1.2}
+.actor h5{font-size:.5rem;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.15rem;font-weight:700}
+.actor.t{background:var(--teal)}.actor.dp{background:var(--deep)}.actor.nv{background:var(--navy)}.actor.gd{background:var(--goldD)}
+.fa{color:var(--gold);font-size:.8rem}
+
+.flow{display:flex;align-items:stretch;gap:.2rem;flex-wrap:wrap;justify-content:center;margin:.6rem 0}
+.fs{flex:1;min-width:120px;max-width:180px;border-radius:7px;padding:.6rem .4rem;color:#fff;text-align:center}
+.fs.t{background:var(--teal)}.fs.dp{background:var(--deep)}.fs.nv{background:var(--navy)}.fs.gd{background:var(--goldD)}.fs.gr{background:var(--mdG)}
+.fs h4{font-size:.58rem;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.2rem;font-weight:700}
+.fs p{font-size:.65rem;opacity:.85;line-height:1.2}
+
+.steps{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;margin:.7rem 0}
+.step{flex:1;min-width:155px;max-width:210px;background:#fff;border-radius:7px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.step-top{height:3px}.step-top.t{background:var(--teal)}.step-top.dp{background:var(--deep)}.step-top.nv{background:var(--navy)}.step-top.gd{background:var(--goldD)}
+.step-body{padding:.6rem}
+.snum{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;color:#fff;font-weight:700;font-size:.65rem;margin-right:.25rem}
+.snum.t{background:var(--teal)}.snum.dp{background:var(--deep)}.snum.nv{background:var(--navy)}.snum.gd{background:var(--goldD)}
+.step-body h4{display:inline;font-size:.78rem;color:var(--navy)}
+.step-body p{margin-top:.25rem;font-size:.7rem;color:var(--dk);line-height:1.25}
+
+.swift-row{display:flex;gap:.15rem;flex-wrap:wrap;justify-content:center;margin:.3rem 0}
+.swift-box{flex:1;min-width:100px;max-width:160px;border-radius:5px;padding:.35rem .2rem;text-align:center;color:#fff;font-size:.65rem}.swift-box.gr{background:var(--mdG)}
+.sn2{font-size:.75rem;margin:.2rem 0}.sn2.red{color:var(--red)}.sn2.tl{color:var(--teal)}
+
+.diffbox{background:var(--off);border-radius:6px;padding:.7rem .9rem;margin-top:.7rem}
+.diffbox h4{font-size:.8rem;color:var(--navy);margin-bottom:.3rem;font-weight:700}
+.diffbox li{padding:.15rem 0;font-size:.72rem}
+
+.cbdc-layer{margin:.2rem 0}
+.cbdc-layer h4{font-size:.65rem;color:var(--teal);font-weight:700;letter-spacing:.7px;text-transform:uppercase;margin-bottom:.2rem}
+.cbdc-layer.money h4{color:var(--navy)}
+.cbdc-note{background:var(--off);border-radius:5px;padding:.6rem .8rem;font-size:.72rem;margin-top:.5rem;line-height:1.3}
+
+.layers{display:flex;flex-direction:column;gap:.2rem;margin:.7rem 0}
+.layer{border-radius:7px;padding:.7rem .9rem;color:#fff}
+.layer.nv{background:var(--navy)}.layer.dp{background:var(--deep)}.layer.t{background:var(--teal)}
+.layer h4{font-size:.78rem;margin-bottom:.15rem;font-weight:700}
+.layer p{font-size:.68rem;opacity:.8}
+.larr{text-align:center;font-size:.68rem;color:var(--mdG)}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.card{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.ch{padding:.5rem .7rem;color:#fff;display:flex;align-items:center;gap:.35rem}
+.ch.t{background:var(--teal)}.ch.dp{background:var(--deep)}.ch.nv{background:var(--navy)}
+.ch h3{font-size:.82rem;font-weight:700}
+.ch small{opacity:.7;font-size:.62rem;display:block}
+.ctag{display:inline-block;padding:.1rem .4rem;font-size:.58rem;font-weight:600;border-radius:8px;margin:.4rem .7rem 0}
+.ctag.t{background:rgba(13,148,136,.1);color:var(--teal)}.ctag.dp{background:rgba(26,58,107,.1);color:var(--deep)}.ctag.nv{background:rgba(15,27,61,.1);color:var(--navy)}
+.cb{padding:0 .7rem .6rem}.cb ul{list-style:none;padding:0;margin-top:.3rem}
+.cb li{padding:.15rem 0 .15rem .7rem;position:relative;font-size:.72rem}
+.cb li::before{content:'';position:absolute;left:0;top:.35rem;width:4px;height:4px;border-radius:50%;background:var(--teal)}
+
+.brows{display:flex;flex-direction:column;gap:.35rem}
+.brow{display:flex;align-items:center;gap:.5rem;padding:.5rem .7rem;background:#fff;border-radius:6px}
+.bn{font-weight:700;font-size:.78rem;color:var(--navy);min-width:95px}
+.bt{padding:.08rem .35rem;border-radius:7px;font-size:.55rem;font-weight:600;color:#fff;flex-shrink:0}
+.bt.t{background:var(--teal)}.bt.dp{background:var(--deep)}.bt.nv{background:var(--navy)}
+.bd{font-size:.72rem;color:var(--dk);flex:1}
+.ba{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0}
+
+.vsg{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:start}
+.vc{border-radius:8px;padding:1rem .8rem;color:#fff}
+.vc.t{background:var(--teal)}.vc.nv{background:var(--navy)}
+.vc h3{font-size:1rem;letter-spacing:1.5px;margin-bottom:.3rem}
+.vc .ph{font-weight:600;margin-bottom:.4rem;font-size:.78rem}
+.vr{display:flex;gap:.3rem;padding:.25rem 0;border-top:1px solid rgba(255,255,255,.12)}
+.vr .vl{font-weight:600;font-size:.68rem;min-width:85px;opacity:.7}
+.vr .vv{font-size:.72rem}
+.vb{width:32px;height:32px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--navy);font-size:.75rem;align-self:center}
+
+.rog{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.roc{border-radius:8px;padding:.8rem;background:#fff}
+.roc h3{font-size:.8rem;font-weight:700;margin-bottom:.4rem;display:flex;align-items:center;gap:.25rem}
+.roc.rk{border-top:3px solid var(--red)}.roc.rk h3{color:var(--red)}
+.roc.op{border-top:3px solid var(--teal)}.roc.op h3{color:var(--teal)}
+.roc li{padding:.15rem 0;font-size:.72rem}
+
+.p-kts{background:linear-gradient(135deg,var(--navy),#132952)}
+.kts{display:flex;flex-direction:column;gap:.4rem;margin-top:.8rem}
+.kt{display:flex;gap:.5rem;align-items:center;padding:.7rem .9rem;border-radius:7px;background:rgba(255,255,255,.06);border-left:3px solid var(--gold)}
+.kt .kn{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--gold);font-weight:700;flex-shrink:0}
+.kt p{font-size:.78rem;color:rgba(255,255,255,.85);line-height:1.3}
+
+@media(max-width:650px){.stats,.cards{grid-template-columns:1fr}.vsg,.rog{grid-template-columns:1fr}.vb{margin:0 auto}.hnav{display:none}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><span>&#9679;</span> Stablecoins, CBDC &amp; Depots tokenises</div>
+  <div class="hnav" id="hnav"></div>
+  <div class="hpg" id="hpg"></div>
+</div>
+
+<div class="wrap">
+<!-- P1 --><div class="page p-hero active"><div class="inn"><div class="box" style="text-align:center"><h1>Stablecoins, depots tokenises<br>et CBDC : comprendre le<br>nouveau systeme monetaire</h1><div class="gl"></div><p style="color:var(--mdG);font-size:.82rem">Mars 2026</p></div></div></div>
+<!-- P2 --><div class="page p-div"><div class="inn"><div class="box" style="text-align:center"><div class="sn">01</div><h2>Comprendre</h2><div class="gb"></div><p>Stablecoins, depots tokenises, CBDC : les mecanismes expliques</p></div></div></div>
+<!-- P3 --><div class="page p-c"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Pourquoi le sujet s'accelere</h2><p>Trois forces convergent.</p></div><div class="stats"><div class="sc t"><div class="num">230 Md$</div><div class="lbl">de stablecoins en circulation</div></div><div class="sc n"><div class="num">&gt;90%</div><div class="lbl">libelles en dollar US</div></div><div class="sc g"><div class="num">2026-29</div><div class="lbl">horizon digital euro / Pontes</div></div></div><div class="drs"><div class="dr"><div class="di t">&#9889;</div><div>Tokenisation : les marches se numerisent, la monnaie doit suivre.</div></div><div class="dr" style="border-color:var(--deep)"><div class="di d">&#128737;</div><div>Regulation : MiCA en Europe, GENIUS Act aux US.</div></div><div class="dr" style="border-color:var(--goldD)"><div class="di g">&#9823;</div><div>Souverainete : la domination du dollar numerique inquiete.</div></div></div><div class="tw">Les positions prises aujourd'hui definiront l'architecture monetaire.</div></div></div></div>
+<!-- P4 --><div class="page p-w"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Trois formes de monnaie numerique</h2><p>Instruments complementaires, pas concurrents.</p></div><div style="overflow-x:auto"><table class="cmp"><thead><tr><th class="hn"></th><th class="ht">Stablecoin</th><th class="hd">Depot tokenise</th><th class="hn">CBDC</th></tr></thead><tbody><tr><td>Emetteur</td><td>Prive (Circle, SG-FORGE)</td><td>Banque commerciale</td><td>Banque centrale</td></tr><tr><td>Nature</td><td>Token adosse reserves fiat</td><td>Depot bancaire sur DLT</td><td>Creance directe sur BC</td></tr><tr><td>Confiance</td><td>Reserves + audit</td><td>Garantie depots</td><td>Souverainete Etat</td></tr><tr><td>Reseau</td><td>Blockchains publiques</td><td>DLT permissionnee</td><td>Infra dediee BC</td></tr><tr><td>Disponibilite</td><td>24/7, mondial</td><td>Heures bancaires</td><td>Variable</td></tr><tr><td>Cas d'usage</td><td>Paiements, DeFi</td><td>Reglement interbanque</td><td>Wholesale, retail</td></tr><tr><td>Exemple</td><td>USDC, EURCV</td><td>JPM Coin / Kinexys</td><td>Digital euro, Pontes</td></tr></tbody></table></div><div class="tw">Le futur systeme sera hybride : ces trois instruments coexisteront.</div></div></div></div>
+<!-- P5 --><div class="page p-c"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Comment fonctionne un stablecoin</h2><p>Chaque token est adosse 1:1 a une reserve.</p></div><div class="actors"><div class="actor t"><h5>Utilisateur</h5>Achete des stablecoins</div><span class="fa">&rarr;</span><div class="actor dp"><h5>Emetteur</h5>Recoit fonds, emet tokens</div><span class="fa">&rarr;</span><div class="actor nv"><h5>Custodian</h5>Conserve reserves</div><span class="fa">&rarr;</span><div class="actor gd"><h5>Reserves</h5>T-bills, depots</div><span class="fa">&rarr;</span><div class="actor t"><h5>Blockchain</h5>Registre public</div><span class="fa">&rarr;</span><div class="actor dp"><h5>Marche</h5>Echanges, DeFi</div></div><div class="steps"><div class="step"><div class="step-top t"></div><div class="step-body"><span class="snum t">1</span><h4>EMISSION</h4><p>Depot dollars, emission tokens 1:1.</p></div></div><div class="step"><div class="step-top nv"></div><div class="step-body"><span class="snum nv">2</span><h4>RESERVES</h4><p>Fonds places en actifs surs.</p></div></div><div class="step"><div class="step-top dp"></div><div class="step-body"><span class="snum dp">3</span><h4>CIRCULATION</h4><p>Tokens circulent sur blockchain.</p></div></div><div class="step"><div class="step-top gd"></div><div class="step-body"><span class="snum gd">4</span><h4>RACHAT</h4><p>Rend tokens, recupere dollars 1:1.</p></div></div></div><div class="tw">Parite 1:1 entre tokens et reserves = stabilite.</div></div></div></div>
+<!-- P6 --><div class="page p-w"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Paiement cross-border</h2><p>SWIFT vs stablecoin.</p></div><h4 style="color:var(--red);font-size:.78rem">SWIFT classique</h4><div class="swift-row"><div class="swift-box gr">Banque A (FR)</div><span class="fa" style="color:var(--mdG)">&rarr;</span><div class="swift-box gr">Correspondante</div><span class="fa" style="color:var(--mdG)">&rarr;</span><div class="swift-box gr">Correspondante 2</div><span class="fa" style="color:var(--mdG)">&rarr;</span><div class="swift-box gr">Banque B (SG)</div></div><p class="sn2 red">2-5 jours - 15-50$ - Opaque - Heures ouvrees</p><h4 style="color:var(--teal);font-size:.78rem;margin-top:.6rem">Stablecoin (EURCV)</h4><div class="flow"><div class="fs t"><h4>Entreprise A</h4><p>100K en EURCV</p></div><span class="fa">&rarr;</span><div class="fs nv"><h4>Blockchain</h4><p>Instantane 24/7</p></div><span class="fa">&rarr;</span><div class="fs dp"><h4>Entreprise B</h4><p>Recoit en secondes</p></div><span class="fa">&rarr;</span><div class="fs gd"><h4>Conversion</h4><p>EURCV vers SGD</p></div></div><p class="sn2 tl">Instantane - 0,01EUR - 24/7 - Tracable - Programmable</p><div class="tw">Le stablecoin reduit intermediaires, cout et delai radicalement.</div></div></div></div>
+<!-- P7 --><div class="page p-c"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Depot tokenise</h2><p>Depot bancaire classique sur DLT permissionnee.</p></div><div class="steps"><div class="step"><div class="step-top t"></div><div class="step-body"><span class="snum t">1</span><h4>DEPOT</h4><p>Le client depose en banque.</p></div></div><div class="step"><div class="step-top dp"></div><div class="step-body"><span class="snum dp">2</span><h4>TOKENISATION</h4><p>Token emis sur DLT privee.</p></div></div><div class="step"><div class="step-top nv"></div><div class="step-body"><span class="snum nv">3</span><h4>TRANSFERT</h4><p>Circule entre banques.</p></div></div><div class="step"><div class="step-top gd"></div><div class="step-body"><span class="snum gd">4</span><h4>DESTRUCTION</h4><p>Token detruit au rachat.</p></div></div></div><div class="diffbox"><h4>Differences avec un stablecoin</h4><ul><li>Reste dans le perimetre bancaire</li><li>Cadre prudentiel s'applique</li><li>Reseau ferme (DLT permissionnee)</li><li>Outil interbanque</li></ul></div><div class="tw">Modernise la monnaie bancaire sans quitter le cadre prudentiel.</div></div></div></div>
+<!-- P8 --><div class="page p-w"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>CBDC wholesale</h2><p>Pontes (BCE) : reglement en monnaie de banque centrale.</p></div><div class="cbdc-layer"><h4>Couche actifs (DLT)</h4><div class="flow"><div class="fs t"><h4>Emetteur titre</h4><p>Obligation tokenisee</p></div><span class="fa">&rarr;</span><div class="fs dp"><h4>DLT marche</h4><p>Echange entre participants</p></div><span class="fa">&rarr;</span><div class="fs nv"><h4>Investisseur</h4><p>Achete le titre</p></div><span class="fa">&rarr;</span><div class="fs gd"><h4>Pontes (BCE)</h4><p>Fournit monnaie BC</p></div></div></div><div class="cbdc-layer money"><h4>Couche monetaire (reglement)</h4><div class="flow"><div class="fs nv"><h4>Banque investisseur</h4><p>Verse monnaie BC</p></div><span class="fa">&rarr;</span><div class="fs t"><h4>Reglement DvP</h4><p>Titre CONTRE monnaie BC</p></div><span class="fa">&rarr;</span><div class="fs dp"><h4>Banque emetteur</h4><p>Recoit monnaie BC</p></div></div></div><div class="cbdc-note"><strong>Important :</strong> sans CBDC wholesale, reglement en stablecoin prive = risque. Pontes maintient l'ancre publique.</div><div class="tw">La CBDC wholesale garde la monnaie BC comme rail de reglement.</div></div></div></div>
+<!-- P9 --><div class="page p-c"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Architecture hybride</h2><p>Comment les trois instruments s'articulent.</p></div><div class="layers"><div class="layer nv"><h4>COUCHE PUBLIQUE</h4><p>CBDC wholesale (Pontes) - Digital euro - Ancre de confiance</p></div><div class="larr">&darr; confiance</div><div class="layer dp"><h4>COUCHE BANCAIRE</h4><p>Depots tokenises (JPM Coin) - Reglement interbanque - Prudentiel</p></div><div class="larr">&darr; interoperabilite</div><div class="layer t"><h4>COUCHE PRIVEE</h4><p>USDC, EURCV, PYUSD - Paiements, DeFi - Blockchains publiques - MiCA</p></div></div><div class="tw">La monnaie publique ancre, la bancaire irrigue, les stablecoins connectent.</div></div></div></div>
+<!-- P10 --><div class="page p-div"><div class="inn"><div class="box" style="text-align:center"><div class="sn">02</div><h2>Les acteurs</h2><div class="gb"></div><p>Qui se positionne et comment</p></div></div></div>
+<!-- P11 --><div class="page p-c"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Banques francaises</h2></div><div class="cards"><div class="card"><div class="ch t"><div><h3>SG-FORGE</h3><small>Societe Generale</small></div></div><span class="ctag t">Emetteur offensif</span><div class="cb"><ul><li>EURCV + USDCV : stablecoins MiCA</li><li>Multi-chain : Ethereum, Solana, Stellar</li><li>Pont TradFi - finance tokenisee</li></ul></div></div><div class="card"><div class="ch dp"><h3>BNP Paribas</h3></div><span class="ctag dp">Consortium + Infra</span><div class="cb"><ul><li>Consortium 10 banques EU</li><li>AssetFoundry : tokenisation fonds</li><li>Pilote CBDC wholesale</li></ul></div></div><div class="card"><div class="ch nv"><div><h3>Credit Agricole</h3><small>CACEIS</small></div></div><span class="ctag nv">Custody institutionnel</span><div class="cb"><ul><li>Plan ACT 2028</li><li>Conservation + execution securisee</li><li>Posture prudente</li></ul></div></div></div></div></div></div>
+<!-- P12 --><div class="page p-w"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Banques americaines</h2><p>Marche tire par l'innovation privee.</p></div><div class="brows"><div class="brow"><div class="ba" style="background:var(--teal)"></div><div class="bn">J.P. Morgan</div><span class="bt t">Deposit token</span><div class="bd">Kinexys / JPM Coin : reglement 24/7.</div></div><div class="brow"><div class="ba" style="background:var(--deep)"></div><div class="bn">Citi</div><span class="bt dp">Plateforme</span><div class="bd">Stablecoin + tokenized deposits. Vision large.</div></div><div class="brow"><div class="ba" style="background:var(--navy)"></div><div class="bn">Bank of America</div><span class="bt nv">Attentiste</span><div class="bd">Travaille sur un stablecoin. Attend clarte.</div></div><div class="brow"><div class="ba" style="background:var(--teal)"></div><div class="bn">BNY</div><span class="bt t">Infrastructure</span><div class="bd">Custody, paiements, collateral digital.</div></div><div class="brow"><div class="ba" style="background:var(--navy)"></div><div class="bn">Goldman Sachs</div><span class="bt nv">Tokenisation</span><div class="bd">Tokens fonds monetaires. Infra de marche.</div></div></div><div class="tw">77,9% des banques US ne prevoient pas d'emettre un stablecoin sur 3 ans.</div></div></div></div>
+<!-- P13 --><div class="page p-c"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Banques centrales</h2><p>Maintenir la monnaie publique comme ancre.</p></div><div class="cards"><div class="card"><div class="ch t"><h3>BCE / Eurosysteme</h3></div><div class="cb"><ul><li>Digital euro retail 2029</li><li>Pontes T3 2026</li><li>Souverainete = priorite n1</li></ul></div></div><div class="card"><div class="ch dp"><h3>Banque de France</h3></div><div class="cb"><ul><li>Active sur CBDC de gros</li><li>CBDC + monnaie tokenisee</li><li>Encourage stablecoins euro</li></ul></div></div><div class="card"><div class="ch nv"><h3>Reserve federale</h3></div><div class="cb"><ul><li>Pas de CBDC retail sans loi</li><li>Role analytique</li><li>Developpement par le prive</li></ul></div></div></div><div class="tw">La monnaie publique reste l'ancre mais doit se moderniser.</div></div></div></div>
+<!-- P14 --><div class="page p-div"><div class="inn"><div class="box" style="text-align:center"><div class="sn">03</div><h2>Strategie</h2><div class="gb"></div><p>Trajectoires, risques et enjeux</p></div></div></div>
+<!-- P15 --><div class="page p-w"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Europe vs Etats-Unis</h2></div><div class="vsg"><div class="vc t"><h3>EUROPE</h3><div class="ph">Souverainete d'abord</div><div class="vr"><span class="vl">CBDC retail</span><span class="vv">Digital euro 2027-29</span></div><div class="vr"><span class="vl">Wholesale</span><span class="vv">Pontes T3 2026</span></div><div class="vr"><span class="vl">Stablecoins</span><span class="vv">Complement regule</span></div><div class="vr"><span class="vl">Moteur</span><span class="vv">BCE / Eurosysteme</span></div></div><div class="vb">VS</div><div class="vc nv"><h3>ETATS-UNIS</h3><div class="ph" style="color:var(--gold)">Innovation privee d'abord</div><div class="vr"><span class="vl">CBDC retail</span><span class="vv">Aucun projet</span></div><div class="vr"><span class="vl">Wholesale</span><span class="vv">Pas de programme</span></div><div class="vr"><span class="vl">Stablecoins</span><span class="vv">Moteur du marche</span></div><div class="vr"><span class="vl">Moteur</span><span class="vv">Grandes banques privees</span></div></div></div><div class="tw">L'Europe mise sur le cadre public. Les US laissent le marche avancer.</div></div></div></div>
+<!-- P16 --><div class="page p-c"><div class="inn"><div class="box"><div class="st"><div class="ac"></div><h2>Risques et opportunites</h2></div><div class="rog"><div class="roc rk"><h3>RISQUES</h3><ul><li>Desintermediation par stablecoins</li><li>Dependance infra etrangeres</li><li>Perte controle rails paiement</li><li>Domination dollar numerique</li></ul></div><div class="roc op"><h3>OPPORTUNITES</h3><ul><li>Emetteur monnaie tokenisee</li><li>Moderniser paiements</li><li>Capturer custody, reserves</li><li>Rails finance tokenisee</li></ul></div></div><div class="tw">Enjeu : rester au coeur de la chaine de valeur monetaire.</div></div></div></div>
+<!-- P17 --><div class="page p-kts"><div class="inn"><div class="box"><h2 style="color:#fff;font-size:1.2rem;text-align:center">CE QU'IL FAUT RETENIR</h2><div class="gl"></div><div class="kts"><div class="kt"><div class="kn">1</div><p>Systeme hybride : stablecoins + depots tokenises + CBDC.</p></div><div class="kt" style="border-color:var(--teal)"><div class="kn" style="color:var(--teal)">2</div><p>Stablecoins operationnels mais domines par le dollar.</p></div><div class="kt"><div class="kn">3</div><p>Europe = cadre souverain. US = marche prive.</p></div><div class="kt" style="border-color:var(--teal)"><div class="kn" style="color:var(--teal)">4</div><p>CBDC wholesale = vrai champ de bataille.</p></div><div class="kt"><div class="kn">5</div><p>Enjeu n1 : rester au coeur de la chaine de valeur monetaire.</p></div></div></div></div></div>
+</div>
+
+<div class="fbar">
+  <button class="arr" id="pBtn">&larr;</button>
+  <div class="dots" id="dots"></div>
+  <div class="fpg" id="fpg"></div>
+  <button class="arr" id="nBtn">&rarr;</button>
+</div>
+
+<script>
+var pages = document.querySelectorAll('.page');
+var total = pages.length;
+var cur = 0;
+
+var dotsEl = document.getElementById('dots');
+for (var i = 0; i < total; i++) {
+  var d = document.createElement('div');
+  d.className = 'dt' + (i === 0 ? ' on' : '');
+  d.setAttribute('data-i', i);
+  d.onclick = function() { goTo(parseInt(this.getAttribute('data-i'))); };
+  dotsEl.appendChild(d);
+}
+var allDots = dotsEl.querySelectorAll('.dt');
+
+var sections = ['Accueil','Comprendre','Comprendre','Comprendre','Comprendre','Comprendre','Comprendre','Comprendre','Comprendre','Acteurs','Acteurs','Acteurs','Acteurs','Strategie','Strategie','Strategie','Strategie'];
+var secStarts = {Accueil:0, Comprendre:1, Acteurs:9, Strategie:13};
+
+var hnav = document.getElementById('hnav');
+var secNames = ['Accueil','Comprendre','Acteurs','Strategie'];
+for (var j = 0; j < secNames.length; j++) {
+  var b = document.createElement('button');
+  b.textContent = secNames[j];
+  b.setAttribute('data-s', secNames[j]);
+  b.onclick = function() { goTo(secStarts[this.getAttribute('data-s')]); };
+  hnav.appendChild(b);
+}
+var hBtns = hnav.querySelectorAll('button');
+
+function goTo(n) {
+  if (n < 0 || n >= total || n === cur) return;
+  pages[cur].classList.remove('active');
+  cur = n;
+  pages[cur].classList.add('active');
+  pages[cur].scrollTop = 0;
+  upd();
+}
+
+function upd() {
+  document.getElementById('fpg').textContent = (cur + 1) + ' / ' + total;
+  document.getElementById('hpg').textContent = (cur + 1) + ' / ' + total;
+  document.getElementById('pBtn').disabled = cur === 0;
+  document.getElementById('nBtn').disabled = cur === total - 1;
+  for (var i = 0; i < allDots.length; i++) {
+    allDots[i].className = 'dt' + (i === cur ? ' on' : '');
+  }
+  var sec = sections[cur];
+  for (var j = 0; j < hBtns.length; j++) {
+    hBtns[j].className = hBtns[j].getAttribute('data-s') === sec ? 'on' : '';
+  }
+}
+upd();
+
+document.getElementById('pBtn').onclick = function() { goTo(cur - 1); };
+document.getElementById('nBtn').onclick = function() { goTo(cur + 1); };
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(cur + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(cur - 1);
+});
+</script>
+</body>
+</html>
